@@ -4,7 +4,9 @@
 """
 from __future__ import annotations
 
-from datetime import datetime
+import re
+from datetime import datetime, time
+from functools import lru_cache
 
 from lunar_python import Lunar, Solar
 
@@ -49,6 +51,12 @@ SS_GROUP = {
 }
 
 
+@lru_cache(maxsize=256)
+def year_ganzhi(year: int) -> str:
+    """仅缓存与出生信息无关的年度干支。"""
+    return Solar.fromYmd(year, 6, 1).getLunar().getYearInGanZhi()
+
+
 def build_chart(
     birth: str | datetime,
     gender: str = "M",
@@ -68,19 +76,29 @@ def build_chart(
     gender: 'M' / 'F'
     lon: 出生地经度（东经正）
     """
-    dt = datetime.fromisoformat(birth) if isinstance(birth, str) else birth
-
-    # 历法：农历输入先转公历
+    # 农历月长由农历库判定，例如二月三十可能是有效日期。
     lunar_input = None
     if calendar == "lunar":
-        lm = -dt.month if leap_month else dt.month
-        lun = Lunar.fromYmdHms(dt.year, lm, dt.day, dt.hour, dt.minute, dt.second)
-        lunar_input = {"year": dt.year, "month": dt.month, "day": dt.day,
-                       "hour": dt.hour, "minute": dt.minute, "leap": leap_month,
+        if isinstance(birth, str):
+            parts = re.fullmatch(r"(\d{4})-(\d{2})-(\d{2})(?:[ T](.+))?", birth)
+            if not parts:
+                raise ValueError("请使用 YYYY-MM-DD HH:MM 格式输入农历日期")
+            y, m, d = map(int, parts.group(1, 2, 3))
+            clock = time.fromisoformat(parts.group(4) or "00:00")
+        else:
+            y, m, d, clock = birth.year, birth.month, birth.day, birth.time()
+        if not 1 <= m <= 12 or not 1 <= d <= 30:
+            raise ValueError("农历月份或日期超出范围")
+        lun = Lunar.fromYmdHms(y, -m if leap_month else m, d,
+                               clock.hour, clock.minute, clock.second)
+        lunar_input = {"year": y, "month": m, "day": d,
+                       "hour": clock.hour, "minute": clock.minute, "leap": leap_month,
                        "text": lun.toString()}
         so = lun.getSolar()
         dt = datetime(so.getYear(), so.getMonth(), so.getDay(),
                       so.getHour(), so.getMinute(), so.getSecond())
+    else:
+        dt = datetime.fromisoformat(birth) if isinstance(birth, str) else birth
 
     norm = normalize_birth(dt, lon, is_dst)
     # 是否用真太阳时（本门主张用真太阳时；保留开关以便对照）
@@ -168,7 +186,7 @@ def build_chart(
     sy = start_year or datetime.now().year
     liunian = []
     for y in range(sy, sy + liunian_years):
-        gz = Solar.fromYmd(y, 6, 1).getLunar().getYearInGanZhi()
+        gz = year_ganzhi(y)
         liunian.append({"year": y, "ganzhi": gz, "shishen": shishen(day_gan, gz[0])})
 
     return {

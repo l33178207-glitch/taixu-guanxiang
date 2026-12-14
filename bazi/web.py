@@ -1,6 +1,7 @@
 """生产级轻量 Web 服务：多线程并发、内存缓存、静态资源托管、限流与双人合盘接口。"""
 from __future__ import annotations
 
+import argparse
 import gzip
 import json
 import math
@@ -258,6 +259,28 @@ class ReusableThreadingHTTPServer(ThreadingHTTPServer):
         pass
 
 
+def _response_encoding(values: list[str], size: int) -> str | None:
+    """按 RFC 9110 §12.5.3 选择 gzip 或原文。两者都被排除时返回 None。"""
+    weights = {}
+    for item in ",".join(values).lower().split(","):
+        name, sep, params = item.partition(";")
+        name = name.strip()
+        if name not in ("gzip", "identity", "*"):
+            continue
+        if not sep:
+            weights[name] = 1.0
+        else:
+            match = re.fullmatch(r"q\s*=\s*(0(?:\.[0-9]{0,3})?|1(?:\.0{0,3})?)", params.strip())
+            weights[name] = float(match[1]) if match else 0.0
+    gzip_q = weights.get("gzip", weights.get("*", 0.0))
+    identity_q = weights.get("identity", 0.0 if weights.get("*") == 0 else 1.0)
+    if identity_q == 0:
+        return "gzip" if gzip_q > 0 else None
+    if size >= 1024 and gzip_q > 0 and gzip_q >= weights.get("identity", 0.0):
+        return "gzip"
+    return "identity"
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "Taixu"
     sys_version = ""
@@ -294,15 +317,19 @@ class Handler(BaseHTTPRequestHandler):
                     and self.headers.get_all("X-Forwarded-Proto") == ["https"])
 
     def _send(self, code: int, body: bytes, ctype: str, cache_control: str | None = None):
-        accept_enc = self.headers.get("Accept-Encoding", "") if hasattr(self, "headers") and self.headers else ""
-        use_gzip = "gzip" in accept_enc.lower() and len(body) >= 1024
+        headers = getattr(self, "headers", None)
+        values = headers.get_all("Accept-Encoding", []) if headers else []
+        encoding = _response_encoding(values, len(body))
+        if encoding is None:
+            code, body, cache_control = 406, b"", "no-store"
+        use_gzip = encoding == "gzip"
         payload = gzip.compress(body, compresslevel=6) if use_gzip else body
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(payload)))
         if use_gzip:
             self.send_header("Content-Encoding", "gzip")
-            self.send_header("Vary", "Accept-Encoding")
+        self.send_header("Vary", "Accept-Encoding")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "SAMEORIGIN")
         self.send_header("Referrer-Policy", "no-referrer")
@@ -441,5 +468,19 @@ def serve(host: str | None = None, port: int | None = None):
     srv.serve_forever()
 
 
+def main(argv: list[str] | None = None) -> None:
+    """供源码启动脚本和安装后的 taixu-web 共用。"""
+    ap = argparse.ArgumentParser(description="八字命盘解读 · Web 服务")
+    ap.add_argument("--host", default=os.environ.get("BAZI_HOST", "127.0.0.1"),
+                    help="监听地址，默认 127.0.0.1；容器可显式设置公开监听并由宿主限制端口")
+    ap.add_argument("--port", type=int,
+                    default=os.environ.get("BAZI_PORT") or os.environ.get("PORT") or 8000,
+                    help="端口，默认 8000")
+    args = ap.parse_args(argv)
+    if not 1 <= args.port <= 65535:
+        ap.error("端口应在 1 到 65535 之间")
+    serve(args.host, args.port)
+
+
 if __name__ == "__main__":
-    serve()
+    main()

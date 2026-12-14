@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "taixu-guanxiang"
-version = "4.1.0"
+version = "4.1.1"
 description = "Pure-Python offline Chinese BaZi (Four Pillars) calculation engine, declarative YAML rule evaluator & interactive report generator."
 readme = "README_EN.md"
 license = { file = "LICENSE" }
@@ -33,7 +33,7 @@ dev = [
 ]
 
 [project.scripts]
-taixu-web = "bazi.web:serve"
+taixu-web = "bazi.web:main"
 taixu-cli = "bazi.cli:main"
 
 [project.urls]

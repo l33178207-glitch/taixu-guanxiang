@@ -14,11 +14,11 @@ from __future__ import annotations
 import math
 from datetime import datetime, timedelta
 
-# 中国夏令时实施区间（钟表时间，含首尾日）
+# 中国大陆北京时间。见 https://data.iana.org/time-zones/tzdb/asia 的 PRC 规则。
 CHINA_DST = {
     1986: ((5, 4), (9, 14)),
     1987: ((4, 12), (9, 13)),
-    1988: ((4, 10), (9, 11)),
+    1988: ((4, 17), (9, 11)),
     1989: ((4, 16), (9, 17)),
     1990: ((4, 15), (9, 16)),
     1991: ((4, 14), (9, 15)),
@@ -34,9 +34,12 @@ def in_china_dst(dt: datetime) -> bool:
     if not rng:
         return False
     (sm, sd), (em, ed) = rng
-    start = datetime(dt.year, sm, sd, 0, 0)
-    end = datetime(dt.year, em, ed, 23, 59)
-    return start <= dt <= end
+    # 开始日 02:00 直接跳至 03:00。结束日 01 点重复，默认取第一次。
+    if (dt.month, dt.day) == (sm, sd) and dt.hour == 2:
+        raise ValueError("夏令时切换日不存在 02:00 至 02:59，请核对钟表时间")
+    if (dt.month, dt.day) == (em, ed) and dt.hour == 1:
+        return dt.fold == 0
+    return (sm, sd, 3) <= (dt.month, dt.day, dt.hour) < (em, ed, 2)
 
 
 def equation_of_time(dt: datetime) -> float:

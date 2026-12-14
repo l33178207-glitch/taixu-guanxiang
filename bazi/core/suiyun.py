@@ -64,8 +64,7 @@ STEM_CHONG_PAIRS = {("甲", "庚"), ("庚", "甲"), ("乙", "辛"), ("辛", "乙
 
 def scan_dayun_liunian(chart: dict, use_wx: set[str], avoid_wx: set[str]) -> list[dict]:
     """为每步大运展开对应 10 个流年的联动明细（原局引动 + 岁运互动 + 喜忌评分）。"""
-    from lunar_python import Solar
-    from .chart import shishen as calc_shishen, GAN_WX, ZHI_WX
+    from .chart import shishen as calc_shishen, GAN_WX, ZHI_WX, year_ganzhi
     from .fortune import _score, _label
 
     day_gan = chart["day_master"]["gan"]
@@ -83,7 +82,7 @@ def scan_dayun_liunian(chart: dict, use_wx: set[str], avoid_wx: set[str]) -> lis
         d_score = _score(d_gz, use_wx, avoid_wx)
         years_list: list[dict] = []
         for y in range(sy, ey + 1):
-            gz = Solar.fromYmd(y, 6, 1).getLunar().getYearInGanZhi()
+            gz = year_ganzhi(y)
             ss = calc_shishen(day_gan, gz[0])
             sc = _score(gz, use_wx, avoid_wx)
             g, z = gz[0], gz[1]

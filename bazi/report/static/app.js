@@ -27,7 +27,7 @@
   let GEO_FLAT = [];
   let COSMOS_VORTEX = false;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const loopback = location.protocol === 'http:' && location.hostname === '127.0.0.1';
+  const loopback = location.protocol === 'http:' && ['127.0.0.1', 'localhost'].includes(location.hostname);
   const canSend = (location.protocol === 'https:' || loopback) && !document.querySelector('meta[name="taixu-preview"]');
   let busy = false, castShown = false, modalReturn = null, saveEntry = null;
   const requestChart = async (endpoint, body) => {
@@ -387,8 +387,10 @@
             </div>
           </div>`).join('')
       : '<p class="micro-hint">尚无记录。排盘后可自行选择保存。</p>';
-    el.querySelectorAll('[data-load]').forEach(btn => btn.addEventListener('click', () => {
+    el.querySelectorAll('[data-load]').forEach(btn => btn.addEventListener('click', async () => {
       const it = list[parseInt(btn.dataset.load, 10)]; if (!it) return;
+      await geoReady;
+      if (!btn.isConnected || !$('historyDrawer').classList.contains('open')) return;
       applyReqToForm(it.req, it.name); setDrawer(false); openModal('singleModal');
     }));
     el.querySelectorAll('[data-del]').forEach(btn => btn.addEventListener('click', () => {
@@ -415,6 +417,16 @@
       $('d').value = parseInt(m[3], 10); $('h').value = parseInt(m[4], 10); $('mi').value = parseInt(m[5], 10);
     }
     $('leap').checked = !!req.leap;
+    $('years').value = [3,5,10].includes(req.years) ? String(req.years) : '5';
+    const region = GEO_FLAT.find(item => item.full === req.place);
+    if (region) {
+      $('prov').value = region.prov;
+      fillCity(region.city, region.area);
+    } else {
+      $('prov').selectedIndex = -1;
+      fillCity();
+    }
+    // 地区联动会自动填写坐标，最后恢复用户原先保存的手动修正值。
     if (req.lon != null) $('lon').value = req.lon; if (req.lat != null) $('lat').value = req.lat; $('citySearch').value = req.place || ''; $('citySearch').dataset.place = req.place || '';
   }
 
@@ -527,7 +539,8 @@
 
     const t = chart.time;
     const parts = [
-      `<span>真太阳时：<strong class="gold-accent">${esc(t.true_solar)}</strong>（较钟表 ${t.offset_min >= 0 ? '+' : ''}${esc(t.offset_min)} 分${t.dst_applied ? ' · 已回拨当年夏令时' : ''}）</span>`,
+      `<span>公历钟表时间：${esc(chart.input.birth.slice(0,16))}${t.dst_applied ? ' · 已回拨夏令时 1 小时' : ''}</span>`,
+      `<span>真太阳时：<strong class="gold-accent">${esc(t.true_solar)}</strong>（较标准时间 ${t.offset_min >= 0 ? '+' : ''}${esc(t.offset_min)} 分）</span>`,
       `<span>节气：${esc(t.jieqi.prev)}后 · ${esc(t.shichen)}时</span>`,
     ];
     if (t.boundary_warning) parts.push('<span class="calib-warn">⚠️ 临近节气交界（2小时内），请复核出生分钟</span>');
@@ -1050,7 +1063,7 @@
   initHeroCompass();
   buildTimeControls(true);
   setupCitySearch();
-  loadGeoTree();
+  const geoReady = loadGeoTree();
   renderHistory();
   bindEvents();
 })();

@@ -182,18 +182,21 @@ def render(chart: dict, claims: dict, suiyun: list[dict] | None = None,
     cal = inp.get("calendar", "solar")
     L.append("## 你的出生时间\n")
     if cal == "lunar" and inp.get("lunar_input"):
-        L.append(f"- 输入：**农历 {inp['lunar_input']['text']}**"
+        L.append(f"- 输入：**农历 {inp['lunar_input']['text']} {inp['birth'][11:16]}**"
                  f"　{'男' if inp['gender'] == 'M' else '女'}　{inp['place'].get('name', '')}")
     else:
-        L.append(f"- 输入：**{t.get('solar_date','')} {inp['birth'][11:16]}**（阳历）"
+        L.append(f"- 输入：**{inp['birth'][:16]}**（阳历）"
                  f"　{'男' if inp['gender'] == 'M' else '女'}　{inp['place'].get('name', '')}")
-    L.append(f"- 对应公历：{t.get('solar_date', '')}（农历 {t.get('lunar_date', '')}）")
-    L.append(f"- 校正后：{t['true_solar']}"
-             f"（较钟表时间 {t['offset_min']:+.1f} 分钟"
-             f"{'，已按当年夏令时回拨 1 小时' if t['dst_applied'] else ''}）")
+    L.append(f"- 原始公历钟表时间：{inp['birth'][:16]}")
+    L.append(f"- 标准时间：{t['civil']}" + ("（已回拨夏令时 1 小时）" if t['dst_applied'] else ""))
+    if t['used'] == 'true_solar':
+        L.append(f"- 排盘采用真太阳时：{t['true_solar']}（较标准时间 {t['offset_min']:+.1f} 分钟）")
+    else:
+        L.append("- 排盘采用标准时间，未启用真太阳时校正。")
+    L.append(f"- 排盘日期：{t['solar_date']}（农历 {t['lunar_date']}）")
     if t["boundary_warning"]:
         L.append("- ⚠️ **离节气交界不到 2 小时**，若记错十几分钟，月柱会变，建议核对出生证明。")
-    if abs(t["offset_min"]) >= 60:
+    if t["used"] == "true_solar" and abs(t["offset_min"]) >= 60:
         L.append(f"- ⚠️ **时差较大**：出生地比北京时间差 {abs(t['offset_min']):.0f} 分钟，"
                  "时辰因此受影响，请确认出生地填对。")
     L.append("")
