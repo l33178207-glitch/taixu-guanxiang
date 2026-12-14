@@ -12,6 +12,14 @@
 
 ---
 
+## 界面预览
+
+| 天机罗盘首页 | 结构化命盘解读报告 |
+| :---: | :---: |
+| ![天机罗盘首页](docs/screenshot-home.png) | ![命盘解读报告](docs/screenshot-report.png) |
+
+---
+
 ## 核心特性
 
 - **完全本地运行**：纯 Python + 标准库 HTTP 服务，不依赖外部数据库或在线大模型 API，单机与 Docker 均可一键启动。
@@ -34,7 +42,12 @@ python -m pip install -r requirements.txt
 python run.py --host 127.0.0.1 --port 8000
 ```
 
-浏览器打开 `http://127.0.0.1:8000/` 即可体验（首页可直接查看内置示例，无需填写个人资料）。
+浏览器打开 `http://127.0.0.1:8000/` 或 `http://localhost:8000/` 即可体验（首页可直接查看内置示例，无需填写个人资料）。也支持以标准 Python 包方式安装：
+
+```sh
+pip install -e .
+taixu-web --port 8000
+```
 
 ### Docker 运行
 

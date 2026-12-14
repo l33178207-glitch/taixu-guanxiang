@@ -12,6 +12,14 @@ A **pure-Python, zero-database, zero-external-API** Chinese BaZi (Four Pillars o
 
 ---
 
+## Screenshots
+
+| Interactive Compass Home | Structured Reading Report |
+| :---: | :---: |
+| ![Interactive Compass Home](docs/screenshot-home.png) | ![Structured Reading Report](docs/screenshot-report.png) |
+
+---
+
 ## Key Features
 
 - **100% Local & Offline-Capable**: Pure Python + stdlib HTTP server with only two lightweight dependencies (`lunar_python`, `PyYAML`). No external LLM APIs or databases required.
@@ -34,7 +42,12 @@ python -m pip install -r requirements.txt
 python run.py --host 127.0.0.1 --port 8000
 ```
 
-Open `http://127.0.0.1:8000/` in your browser.
+Open `http://127.0.0.1:8000/` or `http://localhost:8000/` in your browser. You can also install it as a standard Python package:
+
+```sh
+pip install -e .
+taixu-web --port 8000
+```
 
 ### Docker
 

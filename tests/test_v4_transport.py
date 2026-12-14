@@ -1,3 +1,4 @@
+import gzip
 import json
 from http.client import HTTPConnection
 from threading import Thread
@@ -68,3 +69,35 @@ def test_proxy_contract(post):
     assert post(A, **proxy)[0] == 200
     proxy["Origin"] = "http://taixu.example"
     assert post(A, **proxy)[0] == 403
+
+
+def test_localhost_and_gzip():
+    server = ReusableThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    thread = Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        port = server.server_port
+        conn = HTTPConnection("127.0.0.1", port, timeout=20)
+        # localhost origin should be accepted on loopback
+        conn.request(
+            "POST",
+            "/api",
+            json.dumps(A),
+            {
+                "Content-Type": "application/json",
+                "Host": f"localhost:{port}",
+                "Origin": f"http://localhost:{port}",
+                "Accept-Encoding": "gzip",
+            },
+        )
+        resp = conn.getresponse()
+        raw = resp.read()
+        assert resp.status == 200
+        assert resp.getheader("Content-Encoding") == "gzip"
+        parsed = json.loads(gzip.decompress(raw))
+        assert parsed["chart"]["pillars"]
+        conn.close()
+    finally:
+        server.shutdown()
+        thread.join()
+        server.server_close()

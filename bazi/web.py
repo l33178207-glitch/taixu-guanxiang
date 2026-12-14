@@ -1,6 +1,7 @@
 """生产级轻量 Web 服务：多线程并发、内存缓存、静态资源托管、限流与双人合盘接口。"""
 from __future__ import annotations
 
+import gzip
 import json
 import math
 import re
@@ -63,6 +64,7 @@ SHENSHA_PLAIN_OVERRIDE = {
 _CACHE_LOCK = threading.Lock()
 _RULES_CACHE: list[dict] | None = None
 _GEO_CACHE: bytes | None = None
+_STATIC_CACHE: dict[str, tuple[float, bytes]] = {}
 _RATE_LOCK = threading.Lock()
 _RATE_BUCKETS: dict[str, deque[float]] = {}
 
@@ -84,6 +86,21 @@ def get_geo_bytes() -> bytes:
                 with open(GEO_PATH, "rb") as f:
                     _GEO_CACHE = f.read()
     return _GEO_CACHE
+
+
+def get_file_bytes(fp: str) -> bytes:
+    mtime = os.path.getmtime(fp)
+    cached = _STATIC_CACHE.get(fp)
+    if cached and cached[0] == mtime:
+        return cached[1]
+    with _CACHE_LOCK:
+        cached = _STATIC_CACHE.get(fp)
+        if cached and cached[0] == mtime:
+            return cached[1]
+        with open(fp, "rb") as f:
+            data = f.read()
+        _STATIC_CACHE[fp] = (mtime, data)
+        return data
 
 
 def _check_rate_limit(ip: str) -> bool:
@@ -266,18 +283,26 @@ class Handler(BaseHTTPRequestHandler):
         if len(host) != 1 or len(origin) != 1:
             return False
         peer = self.client_address[0]
-        local = f"127.0.0.1:{self.server.server_port}"
-        if host == [local] and origin == ["http://" + local] and peer == "127.0.0.1":
-            return True
+        port = self.server.server_port
+        if peer in ("127.0.0.1", "::1"):
+            for local_host in (f"127.0.0.1:{port}", f"localhost:{port}"):
+                if host == [local_host] and origin == ["http://" + local_host]:
+                    return True
         configured = self.server.public_origin
         return bool(configured and host == [urlparse(configured).netloc]
                     and origin == [configured] and self.server.trusted_proxy == peer
                     and self.headers.get_all("X-Forwarded-Proto") == ["https"])
 
     def _send(self, code: int, body: bytes, ctype: str, cache_control: str | None = None):
+        accept_enc = self.headers.get("Accept-Encoding", "") if hasattr(self, "headers") and self.headers else ""
+        use_gzip = "gzip" in accept_enc.lower() and len(body) >= 1024
+        payload = gzip.compress(body, compresslevel=6) if use_gzip else body
         self.send_response(code)
         self.send_header("Content-Type", ctype)
-        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Content-Length", str(len(payload)))
+        if use_gzip:
+            self.send_header("Content-Encoding", "gzip")
+            self.send_header("Vary", "Accept-Encoding")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "SAMEORIGIN")
         self.send_header("Referrer-Policy", "no-referrer")
@@ -286,7 +311,7 @@ class Handler(BaseHTTPRequestHandler):
         if cache_control:
             self.send_header("Cache-Control", cache_control)
         self.end_headers()
-        self.wfile.write(body)
+        self.wfile.write(payload)
 
     def _send_json(self, code: int, data: dict):
         payload = json.dumps(data, ensure_ascii=False).encode("utf-8")
@@ -295,8 +320,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         path = urlparse(self.path).path
         if path in ("/", "/index.html"):
-            with open(PAGE_PATH, "rb") as f:
-                self._send(200, f.read(), "text/html; charset=utf-8", cache_control="no-cache")
+            self._send(200, get_file_bytes(PAGE_PATH), "text/html; charset=utf-8", cache_control="no-cache")
         elif path in ("/healthz", "/health"):
             self._send_json(200, {"ok": True, "rules": len(get_rules())})
         elif path == "/cities.json":
@@ -313,8 +337,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             ext = os.path.splitext(rel)[1].lower()
             ctype = MIME_TYPES.get(ext, "application/octet-stream")
-            with open(fp, "rb") as f:
-                self._send(200, f.read(), ctype, cache_control="public, max-age=3600")
+            self._send(200, get_file_bytes(fp), ctype, cache_control="public, max-age=3600")
         else:
             self._send(404, b"not found", "text/plain")
 
@@ -364,6 +387,7 @@ class Handler(BaseHTTPRequestHandler):
                     req_a.get("birth", "1990-05-20 08:30"),
                     req_a.get("gender", "M"),
                     lon=float(req_a.get("lon", 116.41)),
+                    lat=float(req_a["lat"]) if req_a.get("lat") is not None else None,
                     place_name=req_a.get("place", ""),
                     liunian_years=1,
                     calendar=req_a.get("calendar", "solar"),
@@ -373,6 +397,7 @@ class Handler(BaseHTTPRequestHandler):
                     req_b.get("birth", "1992-08-15 10:00"),
                     req_b.get("gender", "F"),
                     lon=float(req_b.get("lon", 116.41)),
+                    lat=float(req_b["lat"]) if req_b.get("lat") is not None else None,
                     place_name=req_b.get("place", ""),
                     liunian_years=1,
                     calendar=req_b.get("calendar", "solar"),

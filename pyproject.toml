@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "taixu-guanxiang"
+version = "4.1.0"
+description = "Pure-Python offline Chinese BaZi (Four Pillars) calculation engine, declarative YAML rule evaluator & interactive report generator."
+readme = "README_EN.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+authors = [
+  { name = "Taixu Guanxiang Contributors" }
+]
+keywords = ["bazi", "chinese-calendar", "rule-engine", "yaml", "self-hosted", "python"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+]
+dependencies = [
+  "lunar_python==1.4.9",
+  "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+]
+
+[project.scripts]
+taixu-web = "bazi.web:serve"
+taixu-cli = "bazi.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/l33178207-glitch/taixu-guanxiang"
+Repository = "https://github.com/l33178207-glitch/taixu-guanxiang"
+Issues = "https://github.com/l33178207-glitch/taixu-guanxiang/issues"
+
+[tool.setuptools.packages.find]
+include = ["bazi*"]
+
+[tool.setuptools.package-data]
+"bazi.data" = ["*.json"]
+"bazi.rules" = ["*.yaml", "*.yml"]
+"bazi.report" = ["*.html", "static/*"]

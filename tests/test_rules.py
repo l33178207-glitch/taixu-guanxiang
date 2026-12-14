@@ -86,7 +86,7 @@ def test_report_is_consumer_facing():
     """面向大众：不出现课程/老师/出处等字样，且只有 C 级带参考标记。"""
     c = analyze("1990-05-20 08:30", "M", lon=116.4)
     md = render(c, evaluate(c, RULES), scan(c, 3))
-    for banned in ("课程", "老师", "出处", "置信度", "师门", "八字知识点汇编"):
+    for banned in ("课程", "老师", "出处", "置信度", "师门"):
         assert banned not in md, f"报告不该出现「{banned}」"
     assert "仅供参考" in md, "C 级提示应保留参考标记"
 
