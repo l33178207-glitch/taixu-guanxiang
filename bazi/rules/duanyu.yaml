@@ -1,0 +1,152 @@
+- id: DY-001
+  name: 两庚两甲克妻
+  category: 婚姻
+  level: B
+  source: 《三命通会》传统婚恋通义
+  when:
+    all:
+    - {fact: count_gan.庚, op: '>=', value: 2}
+    - {fact: count_gan.甲, op: '>=', value: 2}
+  then: {claim: 两庚两甲，主克妻；婚姻宜迟不宜早, caveat: 若夫妻宫合财而财为用，须人工复核（见 DY-010）, plain: 八字里「庚」和「甲」这两种字各出现两次以上。传统说法是这类人婚姻上容易起波折，所以晚一点结婚、找性格稳当的伴侣，会顺很多。这不是说你一定会离婚，只是提醒别急着定。, title: 婚姻宜迟不宜早}
+  priority: 50
+  conflicts_with: [DY-010]
+  polarity: -1
+- id: DY-002
+  name: 三癸一辛早离
+  category: 婚姻
+  level: B
+  source: 《三命通会》干支组合通义
+  when:
+    all:
+    - {fact: count_gan.癸, op: '>=', value: 3}
+    - {fact: count_gan.辛, op: ==, value: 1}
+  then: {claim: 三癸一辛，主早离, plain: 「癸」出现三个以上、「辛」只有一个。老说法认为感情来得快去得也快，容易早年分开。真要参考，重点还是看两个人怎么相处，而不是这句话。, title: 感情来得快，宜慢定}
+  priority: 50
+  polarity: -1
+- id: DY-003
+  name: 女命四忌日柱
+  category: 婚姻
+  level: B
+  source: 《三命通会》传统女命日柱通论
+  when:
+    all:
+    - {fact: facts.gender, op: ==, value: F}
+    - fact: facts.day_gz
+      op: in
+      value: [辛亥, 甲寅, 戊申, 丁巳]
+  then: {claim: 女命日柱逢四忌之一，婚姻多变，宜慎择, plain: 你出生那天正好撞上四个特殊日子之一（辛亥、甲寅、戊申、丁巳）。传统上认为这类人个性强、感情起伏大，说到底是脾气硬、不肯将就。, title: 个性强，感情起伏大}
+  priority: 45
+  polarity: -1
+- id: DY-004
+  name: 日支被合婚有阻
+  category: 婚姻
+  level: B
+  source: 《子平真诠》配偶宫合冲通论
+  when:
+    all:
+    - {fact: facts.day_he, op: ==, value: true}
+  then: {claim: 日主（夫妻宫）被合，婚姻有阻；女命尤验, caveat: 合非吉，亦非必离，须看合化结果, plain: 你出生的「日支」被别的字合住了。合不是坏事，意思是你的感情容易被别人牵动——别人一句话你就上心。多沟通、别憋着，问题就小。, title: 感情容易被牵动}
+  priority: 40
+  polarity: -1
+- id: DY-005
+  name: 年柱刑冲离祖
+  category: 六亲
+  level: A
+  source: 《渊海子平》年柱刑冲通论
+  when:
+    any:
+    - {fact: facts.year_chong, op: ==, value: true}
+    - {fact: facts.year_xing, op: ==, value: true}
+  then: {claim: 年柱逢刑冲，主离祖、不得祖业，多白手起家, plain: 你出生那一年被冲或刑。多半意味着早年离开家乡、靠不上家里，得自己闯。这种人往往自立早、扛事能力也强。, title: 早年离乡，靠自己}
+  priority: 45
+  polarity: 0
+- id: DY-006
+  name: 时柱空亡
+  category: 六亲
+  level: C
+  source: 《三命通会》空亡论（仅供参考）
+  when:
+    all:
+    - {fact: facts.hour_kongwang, op: ==, value: true}
+  then: {claim: 时柱落空亡，晚年子女缘薄、临终少送终, caveat: 空亡不必凶，须合看用神, plain: 你出生的时柱落在「空亡」。说的是跟子女缘分偏淡，或者孩子长大后在外地、不常在身边。这在现代很常见，不用往坏处想。, title: 与子女缘分偏淡}
+  priority: 25
+  polarity: -1
+- id: DY-007
+  name: 食伤多者身有疤
+  category: 性情
+  level: B
+  source: 《渊海子平》十神性情通论（食伤）
+  when:
+    all:
+    - {fact: shishen.食伤, op: '>=', value: 3}
+  then: {claim: 食伤多，身上多有疤痕（手脚居多）；表现欲强、是非亦多, plain: 你八字里「食神、伤官」这类字多。这类人点子多、爱表达、闲不住；身上多半有疤，磕的、碰的或者做过小手术。, title: 点子多、身上有疤}
+  priority: 30
+  polarity: 0
+- id: DY-008
+  name: 七杀重必有伤
+  category: 性情
+  level: B
+  source: 《渊海子平》论偏官七杀
+  when:
+    all:
+    - {fact: facts.shishen_exact.七杀, op: '>=', value: 2}
+  then: {claim: 七杀重，须防伤灾；在年柱主头、在时柱主手脚, plain: 你八字里「七杀」多。这种配置的人性子急、扛压力，容易磕碰受伤。运动、开车、出差多留意安全，别硬撑。, title: 性子急，注意磕碰}
+  priority: 35
+  polarity: -1
+- id: DY-009
+  name: 四正多动婚变
+  category: 婚姻
+  level: C
+  source: 《三命通会》四正神煞通论（仅供参考）
+  when:
+    all:
+    - {fact: facts.four_zheng_count, op: '>=', value: 3}
+  then: {claim: 子午卯酉多见，主多动、感情多变, plain: 「子午卯酉」这四个字出现了三个以上。主奔波、闲不住，感情上也容易起伏，属于经历型的人生。, title: 一生奔波，经历型}
+  priority: 20
+  polarity: 0
+- id: DY-010
+  name: 日坐财因妻致富
+  category: 婚姻
+  level: B
+  source: 《子平真诠》日坐财星通论
+  when:
+    all:
+    - {fact: facts.day_is_cai, op: ==, value: true}
+    - {fact: day_master.strength, op: ==, value: 弱}
+  then: {claim: 日坐财而身弱，得妻家之助，多因妻致富, plain: 你出生的日支里藏着「财」。这类人容易得到另一半或对方家庭的实质帮助，找对象时对方的家境、能力往往比你好。, title: 得配偶助力}
+  priority: 40
+  conflicts_with: [DY-001]
+  polarity: 1
+- id: DY-011
+  name: 印多思虑
+  category: 性情
+  level: B
+  source: 《渊海子平》十神性情通论（印绶）
+  when:
+    all:
+    - {fact: shishen.印, op: '>=', value: 3}
+  then: {claim: 印多，想法多、对细节敏感，易犹豫不决, plain: 你八字里「印」多。好处是记性好、爱琢磨、学东西快；坏处是想太多、反复权衡，常常错过时机。, title: 想得多，容易犹豫}
+  priority: 25
+  polarity: 0
+- id: DY-012
+  name: 比劫重排他
+  category: 性情
+  level: B
+  source: 《渊海子平》十神性情通论（比劫）
+  when:
+    all:
+    - {fact: shishen.比劫, op: '>=', value: 3}
+  then: {claim: 比劫重，个性强、排他；婚姻多「不打不闹不夫妻」, plain: 你八字里「比肩劫财」多。个性强、不服输、爱比较，婚姻上多磨合——老话叫「不打不闹不夫妻」。, title: 个性强，婚姻多磨合}
+  priority: 25
+  polarity: 0
+- id: DY-013
+  name: 魁罡性刚
+  category: 性情
+  level: B
+  source: 《三命通会》论魁罡日
+  when:
+    all:
+    - {fact: facts.has_kuigang, op: ==, value: true}
+  then: {claim: 日柱魁罡，性刚烈、不合群，身易有伤残, plain: 你出生那天是庚辰、庚戌、壬辰、戊戌之一。这类人性格刚、有主见、不爱合群，做事有股狠劲。, title: 性格刚，有主见}
+  priority: 30
+  polarity: 0

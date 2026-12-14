@@ -1,0 +1,103 @@
+# 十神组合规则（格局层，基于传统命理通例整理）
+
+- id: PT-001
+  name: 官印相生
+  title: 有靠山也有位置
+  category: 事业
+  level: C
+  polarity: 1
+  source: "组合判断"
+  when:
+    all:
+      - {fact: "shishen.官杀", op: ">=", value: 2}
+      - {fact: "shishen.印", op: ">=", value: 1}
+  then:
+    title: 有靠山也有位置
+    claim: 官杀与印并见
+    plain: 你有「官印相生」的结构：上面有人管你，同时也有人护你。适合在体制、大公司里按规矩往上走，靠资历和口碑积累，比单打独斗稳。
+  priority: 30
+
+- id: PT-002
+  name: 杀印相生
+  title: 压力能转成本事
+  category: 事业
+  level: C
+  polarity: 1
+  source: "组合判断"
+  when:
+    all:
+      - {fact: "shishen_exact.七杀", op: ">=", value: 1}
+      - {fact: "shishen.印", op: ">=", value: 1}
+  then:
+    title: 压力能转成本事
+    claim: 七杀与印并见
+    plain: 你有「杀印相生」：七杀是压力和磨炼，印是化解它的办法。等于难事到你手里能变成经验。这类人往往越压越强，适合啃硬骨头。
+  priority: 28
+
+- id: PT-003
+  name: 伤官见官
+  title: 容易跟管你的人别扭
+  category: 性情
+  level: C
+  polarity: -1
+  source: "组合判断"
+  when:
+    all:
+      - {fact: "shishen_exact.伤官", op: ">=", value: 1}
+      - {fact: "shishen_exact.正官", op: ">=", value: 1}
+  then:
+    title: 容易跟管你的人别扭
+    claim: 伤官与正官并见
+    plain: 你有「伤官见官」：伤官是顶撞、不服管，正官是规矩和上司。这两个碰在一块，容易在职场跟领导别扭、或者嘴上得罪人。改法很简单——想说的时候先停三秒。
+  priority: 26
+
+- id: PT-004
+  name: 比劫夺财
+  title: 钱容易被分走
+  category: 事业
+  level: C
+  polarity: -1
+  source: "组合判断"
+  when:
+    all:
+      - {fact: "shishen.比劫", op: ">=", value: 3}
+      - {fact: "shishen.财", op: ">=", value: 2}
+  then:
+    title: 钱容易被分走
+    claim: 比劫与财并见
+    plain: 你有「比劫夺财」的结构：赚得到，但一起分的人也多——朋友借、亲戚沾、合伙人分。合伙前把账写清楚，借钱前先想好要不要得回来。
+  priority: 27
+
+- id: PT-005
+  name: 枭神夺食
+  title: 想得多，做得少
+  category: 性情
+  level: C
+  polarity: -1
+  source: "组合判断"
+  when:
+    all:
+      - {fact: "shishen_exact.偏印", op: ">=", value: 1}
+      - {fact: "shishen_exact.食神", op: ">=", value: 1}
+  then:
+    title: 想得多，做得少
+    claim: 偏印与食神并见
+    plain: 你有「枭神夺食」：偏印是琢磨、顾虑，食神是表达、动手。琢磨压过了动手，就容易一直准备、迟迟不开始。给自己定个死线，先做出来再改。
+  priority: 24
+
+- id: PT-006
+  name: 财官相生
+  title: 适合走经营或管理
+  category: 事业
+  level: C
+  polarity: 1
+  source: "组合判断"
+  when:
+    all:
+      - {fact: "shishen.财", op: ">=", value: 2}
+      - {fact: "shishen.官杀", op: ">=", value: 1}
+  then:
+    title: 适合走经营或管理
+    claim: 财与官杀并见
+    plain: 你有「财官相生」：钱和位置能互相带。适合做经营、销售、管理这类「既管人又管钱」的活，纯技术岗反而浪费。
+  priority: 25

@@ -1,0 +1,93 @@
+- id: YS-001
+  name: 身强取克泄耗
+  category: 用神
+  level: A
+  source: 《子平真诠》论用神（身强取克泄耗）
+  when:
+    all:
+    - {fact: day_master.strength, op: ==, value: 强}
+  then:
+    claim: 身强，用神取克泄耗（官杀 / 财 / 食伤），以透干者为先
+    params:
+      candidates: [官杀, 财, 食伤]
+    plain: 你的能量偏旺，像火太足的炉子，得往外散一散。适合多做实事、多表达，把精力放在事业和具体目标上，别老闷着自己较劲。
+    title: 能量偏旺，宜往外使劲
+  priority: 60
+  group: yongshen.primary
+  polarity: 0
+- id: YS-002
+  name: 身弱取生扶
+  category: 用神
+  level: A
+  source: 《子平真诠》论用神（身弱取生扶）
+  when:
+    all:
+    - {fact: day_master.strength, op: ==, value: 弱}
+  then:
+    claim: 身弱，用神取生扶（印 / 比劫）
+    params:
+      candidates: [印, 比劫]
+    plain: 你的能量偏弱，像电量不太够的手机，得省着用、及时充。适合多借力：跟靠谱的人合作、多学习、多听长辈和有经验的人的意见，别什么都自己扛。
+    title: 能量偏弱，宜借力
+  priority: 60
+  group: yongshen.primary
+  polarity: 0
+- id: YS-003
+  name: 身弱财旺取比劫
+  category: 用神
+  level: B
+  source: 《子平真诠》论财多身弱（取比劫帮身）
+  when:
+    all:
+    - {fact: day_master.strength, op: ==, value: 弱}
+    - {fact: shishen.财, op: '>=', value: 3}
+    - {fact: shishen.官杀, op: <=, value: 1}
+  then:
+    claim: 身弱而财旺、官杀轻，取比劫帮身担财
+    params:
+      yongshen: 比劫
+      candidates: [比劫, 印]
+    caveat: 若地支成财局，须复核是否偏极弱（本引擎统一归入「极弱」档处理）
+    plain: 你本身能量不强，但财（现实里的机会和利益）很多，就像力气小的人面前堆了一堆重物。这种时候别急着一个人搬，找同伴一起干，才拿得住。
+    title: 财多身弱，宜合伙
+  priority: 70
+  group: yongshen.primary
+  polarity: 0
+- id: YS-004
+  name: 冬生调候取火
+  category: 用神
+  level: C
+  source: 《穷通宝鉴》寒暖调候通论
+  when:
+    all:
+    - fact: pillar.month.zhi
+      op: in
+      value: [亥, 子, 丑]
+    - {fact: shishen.印, op: '>=', value: 2}
+  then:
+    claim: 冬月生而水气重，宜兼看调候，取火暖局
+    params: {tiaohou: 火}
+    plain: 你生在冬天，八字偏寒，像屋子里没暖气。适合多接触温暖、明亮、有活力的人和事，人也会舒展一些。
+    title: 命局偏寒，宜近温暖
+  priority: 30
+  group: yongshen.tiaohou
+  polarity: 0
+- id: YS-005
+  name: 夏生调候取水
+  category: 用神
+  level: C
+  source: 《穷通宝鉴》寒暖调候通论
+  when:
+    all:
+    - fact: pillar.month.zhi
+      op: in
+      value: [巳, 午, 未]
+    - {fact: shishen.食伤, op: '>=', value: 3}
+  then:
+    claim: 夏月生而火气重，宜兼看调候，取水润局
+    params: {tiaohou: 水}
+    plain: 你生在夏天，八字偏燥，像屋子太干。适合多接触水、凉、静的东西；遇事别急，慢一点反而顺。
+    title: 命局偏燥，宜静不宜急
+  priority: 30
+  group: yongshen.tiaohou
+  polarity: 0

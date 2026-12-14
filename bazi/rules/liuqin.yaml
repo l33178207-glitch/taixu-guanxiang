@@ -1,0 +1,76 @@
+- id: LQ-001
+  name: 比劫夺财父缘薄
+  category: 六亲
+  level: B
+  source: 《渊海子平》六亲论（年柱财星）
+  when:
+    all:
+    - fact: facts.year_gan_shishen
+      op: in
+      value: [正财, 偏财]
+    - {fact: shishen.比劫, op: '>=', value: 3}
+  then: {claim: 年柱见财而比劫林列，主父缘薄或父早亡, plain: 你出生年那一柱见财，而比劫又多。传统认为跟父亲缘分偏薄，或者父亲身体、事业上波折多。多联系、多关心，比信这个强。, title: 与父亲缘分偏薄}
+  priority: 40
+  polarity: -1
+- id: LQ-002
+  name: 食伤重耗印伤母
+  category: 六亲
+  level: B
+  source: 《渊海子平》六亲论（印绶母位）
+  when:
+    all:
+    - {fact: shishen.食伤, op: '>=', value: 3}
+    - {fact: shishen.印, op: <=, value: 1}
+  then: {claim: 食伤重而印轻，母亲健康或缘分偏弱, plain: 你八字里食伤重、印轻。说的是母亲这一方健康或缘分偏弱，平时多留意她的身体。, title: 母亲一方宜多关心}
+  priority: 30
+  polarity: -1
+- id: LQ-003
+  name: 食伤在年子女忤逆
+  category: 六亲
+  level: B
+  source: 《三命通会》十神位置通论
+  when:
+    all:
+    - fact: facts.year_gan_shishen
+      op: in
+      value: [食神, 伤官]
+  then: {claim: 食伤居年柱（父母位），子女多不听话, caveat: 此为位置断法，须与子女宫合看, plain: 「食伤」落在年柱，那是父母的位置。老话说孩子容易不听话、有自己主意，其实是你家孩子个性强。, title: 子女个性强}
+  priority: 25
+  polarity: 0
+- id: LQ-004
+  name: 时柱为官杀子女受制
+  category: 六亲
+  level: C
+  source: 《渊海子平》时柱子女宫通论
+  when:
+    all:
+    - fact: facts.hour_shishen
+      op: in
+      value: [正官, 七杀]
+  then: {claim: 时柱见官杀，子女宫受约束，子女较守规矩或与己有代沟, plain: 时柱（子女的位置）见正官或七杀。子女比较守规矩，或者跟你观念上有代沟，沟通要多点耐心。, title: 子女守规矩、有代沟}
+  priority: 20
+  polarity: 0
+- id: LQ-005
+  name: 日支坐财配偶助益
+  category: 六亲
+  level: B
+  source: 《子平真诠》配偶宫通论
+  when:
+    all:
+    - {fact: facts.day_is_cai, op: ==, value: true}
+  then: {claim: 日支为财（配偶宫见配偶星），得配偶或配偶家庭之助, plain: 你日支里藏财。配偶或对方家庭对你有实实在在的帮助，属于「得配偶力」的类型。, title: 配偶对你有实质帮助}
+  priority: 35
+  polarity: 1
+- id: LQ-006
+  name: 月柱为忌兄弟不睦
+  category: 六亲
+  level: B
+  source: 《渊海子平》月柱手足宫通论
+  when:
+    all:
+    - fact: facts.month_gan_shishen
+      op: in
+      value: [七杀, 伤官, 偏印]
+  then: {claim: 月干临凶星（杀/伤/枭），兄弟宫不宁，手足多争执, caveat: 即使比劫为用神，此项仍可成立（两个角度并看）, plain: 月干（兄弟的位置）是七杀、伤官或偏印。手足之间容易有争执，或者各过各的、来往不多。, title: 手足间多争执}
+  priority: 25
+  polarity: -1

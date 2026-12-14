@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>太虚观象 · 天机罗盘命理星图</title>
+  <link rel="stylesheet" href="/static/style.css?v=4">
+</head>
+<body>
+  <!-- 全屏实时星辰云气 Canvas -->
+  <canvas id="cosmosCanvas" class="cosmos-canvas" aria-hidden="true"></canvas>
+  <div class="nebula-glow nebula-a" aria-hidden="true"></div>
+  <div class="nebula-glow nebula-b" aria-hidden="true"></div>
+
+  <!-- 炸裂级「启阵推演」仪式过场 -->
+  <div id="castingOverlay" class="casting-overlay" aria-hidden="true">
+    <div class="casting-shockwave" id="castingShockwave"></div>
+    <div class="casting-stage">
+      <svg class="ritual-compass" viewBox="0 0 360 360" width="320" height="320">
+        <defs>
+          <radialGradient id="coreGold" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fff4d1" stop-opacity="0.95"/>
+            <stop offset="45%" stop-color="#d8a84e" stop-opacity="0.65"/>
+            <stop offset="100%" stop-color="#b83b2a" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="180" cy="180" r="168" class="rc-ring rc-outer"/>
+        <circle cx="180" cy="180" r="136" class="rc-ring rc-mid"/>
+        <circle cx="180" cy="180" r="98" class="rc-ring rc-inner"/>
+        <circle cx="180" cy="180" r="56" class="rc-ring rc-core-ring"/>
+        <g id="ritualBranches" class="rc-spin-cw"></g>
+        <g id="ritualBagua" class="rc-spin-ccw"></g>
+        <g id="ritualStems" class="rc-spin-fast"></g>
+        <circle cx="180" cy="180" r="46" fill="url(#coreGold)" class="rc-pulse"/>
+        <circle cx="180" cy="180" r="24" class="rc-seal"/>
+        <text x="180" y="188" text-anchor="middle" class="rc-center-char">命</text>
+      </svg>
+      <div class="casting-title" id="castingStatus">星移斗转 · 校准真太阳时</div>
+      <div class="casting-sub" id="castingSub">太虚起阵中</div>
+      <button type="button" class="casting-skip" id="castingSkip">跳过法阵</button>
+    </div>
+  </div>
+
+  <!-- 极简悬浮顶栏 -->
+  <header class="top-float-bar">
+    <div class="brand" id="brandHome" role="button" tabindex="0" title="返回天机罗盘">
+      <div class="seal-orb" aria-hidden="true"><span>太虚</span></div>
+      <div class="brand-text">
+        <h1>太虚观象</h1>
+        <p class="tagline">天机罗盘 · 东方命理星图</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="float-pill" id="btnBackCompass" style="display:none">☯ 返回天机罗盘</button>
+      <button type="button" class="float-pill" id="historyToggle">
+        <span class="dot-count" id="historyCount">0</span> 命簿
+      </button>
+    </div>
+  </header>
+
+  <!-- 命簿历史抽屉 -->
+  <aside id="historyDrawer" class="history-drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <h3>私密命簿</h3>
+      <button type="button" class="icon-close" id="historyClose" aria-label="关闭">×</button>
+    </div>
+    <p class="drawer-hint">新版只在你点击「存入命簿」后保存在当前浏览器。旧版记录可能由旧版自动保存；共用设备建议清空。</p>
+    <button type="button" id="historyClear" class="hi-btn del" hidden>清空此浏览器的命簿</button>
+    <p id="historyFeedback" class="drawer-hint" role="status"></p>
+    <div id="historyList" class="history-list"></div>
+  </aside>
+
+  <!-- ================= 首屏主舞台：可交互天机罗盘 ================= -->
+  <section id="compassStage" class="compass-stage">
+    <div class="compass-arena" id="compassArena" tabindex="0" aria-label="天机罗盘，按左右方向键转动">
+      <!-- 多层可旋转高清罗盘 SVG -->
+      <svg class="hero-compass-svg" id="heroCompassSvg" viewBox="0 0 560 560">
+        <defs>
+          <radialGradient id="taijiAura" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fae3a8" stop-opacity="0.34"/>
+            <stop offset="55%" stop-color="#dfb464" stop-opacity="0.1"/>
+            <stop offset="100%" stop-color="#090a10" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="needleGrad" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0%" stop-color="#dfb464" stop-opacity="0.15"/>
+            <stop offset="60%" stop-color="#fae3a8" stop-opacity="0.9"/>
+            <stop offset="100%" stop-color="#ff6b57" stop-opacity="1"/>
+          </linearGradient>
+        </defs>
+
+        <!-- 外发光星盘底晕 -->
+        <circle cx="280" cy="280" r="268" fill="url(#taijiAura)"/>
+
+        <!-- 刻度环与同心金圈 -->
+        <circle cx="280" cy="280" r="264" class="hc-ring hc-outer"/>
+        <circle cx="280" cy="280" r="230" class="hc-ring hc-dashed"/>
+        <circle cx="280" cy="280" r="188" class="hc-ring hc-mid"/>
+        <circle cx="280" cy="280" r="142" class="hc-ring hc-inner"/>
+        <circle cx="280" cy="280" r="96" class="hc-ring hc-core"/>
+
+        <!-- 可随鼠标拖拽旋转的干支八卦环 -->
+        <g id="heroCompassTicks" class="hc-spin-slow"></g>
+        <g id="heroCompassBranches" class="hc-spin-slow"></g>
+        <g id="heroCompassBagua" class="hc-spin-rev"></g>
+        <g id="heroCompassStems" class="hc-spin-mid"></g>
+
+        <!-- 动态天机指针（悬停阵眼自动旋转指向！） -->
+        <g id="compassNeedle" class="compass-needle">
+          <polygon points="280,72 287,280 280,312 273,280" fill="url(#needleGrad)"/>
+          <circle cx="280" cy="72" r="4.5" fill="#ff6b57"/>
+        </g>
+      </svg>
+
+      <!-- 落在罗盘正中央的太极阵心（点击直接启单人问命） -->
+      <button type="button" class="taiji-core-btn" id="taijiCoreBtn" title="点击太极阵心 · 单人问命">
+        <svg viewBox="0 0 120 120" class="taiji-svg">
+          <circle cx="60" cy="60" r="56" fill="#0d0f18" stroke="#dfb464" stroke-width="2.2"/>
+          <path d="M60,4 A56,56 0 0,1 60,116 A28,28 0 0,1 60,60 A28,28 0 0,0 60,4 Z" fill="rgba(250,227,168,0.88)"/>
+          <circle cx="60" cy="32" r="8" fill="#0d0f18"/>
+          <circle cx="60" cy="88" r="8" fill="#fae3a8"/>
+        </svg>
+        <span class="taiji-core-label">问命</span>
+      </button>
+
+      <!-- 落在罗盘四大方位的发光阵眼按钮 -->
+      <button type="button" class="compass-gate gate-top" data-action="single" data-angle="0" data-lore="乾位 · 观本命四柱，洞悉五行喜忌与百年大运">
+        <span class="gate-gua">乾 ☰</span>
+        <strong class="gate-title">单人问命</strong>
+      </button>
+
+      <button type="button" class="compass-gate gate-right" data-action="hepan" data-angle="90" data-lore="兑位 · 测双人星轨契合、夫妻宫冲合与五行互补">
+        <span class="gate-gua">兑 ☱</span>
+        <strong class="gate-title">双人合盘</strong>
+      </button>
+
+      <button type="button" class="compass-gate gate-bottom" data-action="preset" data-angle="180" data-lore="离位 · 无需输入，认识四柱、五行与流年">
+        <span class="gate-gua">离 ☲</span>
+        <strong class="gate-title">入门示例</strong>
+      </button>
+
+      <button type="button" class="compass-gate gate-left" data-action="history" data-angle="270" data-lore="震位 · 启阅本地命簿，随时切回过往推演记录">
+        <span class="gate-gua">震 ☳</span>
+        <strong class="gate-title">私密命簿</strong>
+      </button>
+    </div>
+
+    <!-- 罗盘下方极简密语感应条 -->
+    <div class="compass-lore-bar" id="compassLore">
+      <span class="lore-dot">✦</span>
+      <span id="compassLoreText">左右拨动罗盘 · 或按方向键转一格</span>
+    </div>
+    <div class="v4-entry" aria-label="开始体验">
+      <button type="button" class="btn-ritual" id="v4Sample"><span aria-hidden="true">✦</span> 先看一份示例</button>
+      <button type="button" class="btn-gold-ghost" id="v4Single">排我的命盘</button>
+      <p>第一次来？从示例认识四柱、五行与流年。无需填写个人资料。</p>
+    </div>
+  </section>
+
+  <dialog id="sampleDialog" class="v4-sample" aria-labelledby="sampleTitle">
+    <form method="dialog"><button class="icon-close" aria-label="关闭示例">×</button></form>
+    <header><span class="v4-kicker">太虚观象 · 一页入门</span><h2 id="sampleTitle">先看懂，再起盘</h2>
+    <p>以下只讲阅读顺序，示例不代表任何人的真实命盘。不填生辰，不发起推演，也不留记录。</p></header>
+    <ol class="v4-sample-list">
+      <li><details open><summary><b>壹</b> 先认位置：四柱</summary><p>年、月、日、时是四个时间坐标。例如「甲子」日柱，甲是天干，子是地支。先定位日柱，再理解其他柱与它的关系。</p></details></li>
+      <li><details><summary><b>贰</b> 再看结构：五行</summary><p>五行图用来比较盘里的分布；比例高低不等于好坏。「缺哪项就补哪项」也不是它在说的事。</p></details></li>
+      <li><details><summary><b>叁</b> 最后看变化：流年</summary><p>把流年放回原盘看相互关系，而不是把一句传统术语理解成对未来的确定预测。</p></details></li>
+    </ol>
+    <button type="button" class="btn-ritual" id="sampleToSingle">看懂了，前往排盘</button>
+  </dialog>
+
+  <!-- ================= 半透明琉璃浮层：单人问命输入 ================= -->
+  <div id="singleModal" class="glass-modal" aria-hidden="true">
+    <div class="modal-backdrop" data-close="singleModal"></div>
+    <section class="modal-sheet">
+      <div class="corner-ornament tl"></div>
+      <div class="corner-ornament tr"></div>
+      <div class="corner-ornament bl"></div>
+      <div class="corner-ornament br"></div>
+
+      <div class="modal-head">
+        <div class="panel-title-wrap">
+          <span class="step-seal">乾位</span>
+          <div>
+            <h2>单人问命 · 录入生辰</h2>
+            <p class="sub-hint">经度自动换算真太阳时与历史夏令时</p>
+          </div>
+        </div>
+        <button type="button" class="icon-close" data-close="singleModal" aria-label="返回罗盘">×</button>
+      </div>
+
+      <form id="baziForm" class="bazi-form">
+        <p class="v4-privacy" id="baziPrivacy">排盘所需的生辰、历法、性别和地点等会发送至本站服务器计算。名号仅在浏览器处理，如果主动存入命簿也会随记录保存在当前浏览器。命簿默认不保存。<span class="v4-transport"></span></p>
+        <div class="form-grid">
+          <div class="form-block">
+            <div class="block-label"><span class="idx">壹</span> 命主之仪</div>
+            <div class="field-row">
+              <label class="field-name" for="personName">名号</label>
+              <input id="personName" type="text" maxlength="16" autocomplete="off" placeholder="选填，如：本命 / 友人" class="text-input">
+            </div>
+            <div class="field-row">
+              <span class="field-name">造化</span>
+              <div class="seg-group">
+                <label class="seg-opt"><input type="radio" name="gender" value="M" checked><span>乾造 · 男</span></label>
+                <label class="seg-opt"><input type="radio" name="gender" value="F"><span>坤造 · 女</span></label>
+              </div>
+            </div>
+            <div class="field-row">
+              <span class="field-name">历法</span>
+              <div class="seg-group">
+                <label class="seg-opt"><input type="radio" name="calendar" value="solar" checked><span>公历</span></label>
+                <label class="seg-opt"><input type="radio" name="calendar" value="lunar"><span>农历</span></label>
+              </div>
+            </div>
+            <p class="micro-hint" id="calHint">身份证日期多为公历；农历支持闰月勾选。</p>
+          </div>
+
+          <div class="form-block">
+            <div class="block-label"><span class="idx">贰</span> 降生时刻</div>
+            <div class="date-selects">
+              <div class="sel-wrap year-sel"><select id="y" aria-label="年"></select></div>
+              <div class="sel-wrap"><select id="mo" aria-label="月"></select></div>
+              <div class="sel-wrap"><select id="d" aria-label="日"></select></div>
+              <label class="leap-check" id="leapBox" style="display:none"><input type="checkbox" id="leap"><span>闰月</span></label>
+            </div>
+            <div class="date-selects time-selects">
+              <div class="sel-wrap grow"><select id="h" aria-label="时"></select></div>
+              <div class="sel-wrap"><select id="mi" aria-label="分"></select></div>
+              <div class="sel-wrap">
+                <select id="years" aria-label="流年跨度">
+                  <option value="5" selected>近 5 年流年</option>
+                  <option value="10">近 10 年流年</option>
+                  <option value="3">近 3 年流年</option>
+                </select>
+              </div>
+            </div>
+            <p class="micro-hint">23:00 起按古法计入次日子时。</p>
+          </div>
+
+          <div class="form-block">
+            <div class="block-label"><span class="idx">叁</span> 降生地理</div>
+            <div class="city-search-wrap">
+              <input id="citySearch" type="text" autocomplete="off" placeholder="速搜城市/区县，如：正定、杭州…" class="text-input">
+              <div id="citySuggest" class="city-suggest" role="listbox"></div>
+            </div>
+            <div class="geo-selects">
+              <select id="prov" aria-label="省"></select>
+              <select id="city" aria-label="市"></select>
+              <select id="area" aria-label="区县"></select>
+            </div>
+            <details class="v4-coords"><summary>高级：手动调整坐标</summary>
+            <div class="coord-row">
+              <label>经度 <input id="lon" value="116.41" class="coord-input" inputmode="decimal"></label>
+              <label>纬度 <input id="lat" value="39.90" class="coord-input" inputmode="decimal"></label>
+            </div></details>
+          </div>
+        </div>
+
+        <div class="modal-footer-row">
+          <div class="preset-bar">
+            <span class="preset-label">秘例：</span>
+            <button type="button" class="preset-chip" data-preset="0">示例 · 四柱</button>
+            <button type="button" class="preset-chip" data-preset="1">示例 · 五行</button>
+            <button type="button" class="preset-chip" data-preset="2">示例 · 流年</button>
+          </div>
+          <button type="submit" id="submitBtn" class="btn-ritual">
+            <span class="btn-glyph">☯</span>
+            <span>启阵推演</span>
+          </button>
+        </div>
+        <div id="formErr" role="alert" class="err-banner" style="display:none"></div>
+      </form>
+    </section>
+  </div>
+
+  <!-- ================= 半透明琉璃浮层：双人合盘输入 ================= -->
+  <div id="hepanModal" class="glass-modal" aria-hidden="true">
+    <div class="modal-backdrop" data-close="hepanModal"></div>
+    <section class="modal-sheet">
+      <div class="corner-ornament tl"></div>
+      <div class="corner-ornament tr"></div>
+      <div class="corner-ornament bl"></div>
+      <div class="corner-ornament br"></div>
+
+      <div class="modal-head">
+        <div class="panel-title-wrap">
+          <span class="step-seal">兑位</span>
+          <div>
+            <h2>双人星轨合盘 · 缘分互补</h2>
+            <p class="sub-hint">推演双方日主生克、夫妻宫冲合与喜用神滋养</p>
+          </div>
+        </div>
+        <button type="button" class="icon-close" data-close="hepanModal" aria-label="返回罗盘">×</button>
+      </div>
+
+      <form id="hepanForm" class="hepan-form">
+        <p class="v4-privacy" id="hepanPrivacy">双人合盘使用公历，会把两人的生辰、性别和经度发送至本站服务器计算；名号只在此页面显示。请先征得另一人同意。<span class="v4-transport"></span></p>
+        <div class="hepan-cols">
+          <div class="hepan-person-box">
+            <div class="hp-head">
+              <h3><span class="idx">甲</span> 第一人</h3>
+              <select id="hpHistoryA" class="mini-select"><option value="">从命簿导入…</option></select>
+            </div>
+            <div class="field-row"><label class="field-name">名号</label><input id="hpNameA" class="text-input" value="甲方" maxlength="12"></div>
+            <div class="field-row"><label class="field-name">生辰</label><input id="hpBirthA" type="datetime-local" class="text-input" min="1901-01-01T00:00" max="2030-12-31T23:59" required></div>
+            <div class="field-row">
+              <label class="field-name">造化</label>
+              <div class="seg-group">
+                <label class="seg-opt"><input type="radio" name="hpGenderA" value="M" checked><span>乾造 · 男</span></label>
+                <label class="seg-opt"><input type="radio" name="hpGenderA" value="F"><span>坤造 · 女</span></label>
+              </div>
+            </div>
+            <div class="field-row"><label class="field-name" for="hpCityA">常用城市</label><select id="hpCityA" class="text-input"><option value="">选常用城市或手填经度</option></select></div>
+            <div class="field-row"><label class="field-name" for="hpLonA">经度</label><input inputmode="decimal" id="hpLonA" class="text-input" value="116.41"></div>
+          </div>
+
+          <div class="hepan-vs-badge" aria-hidden="true"><span>合</span></div>
+
+          <div class="hepan-person-box">
+            <div class="hp-head">
+              <h3><span class="idx">乙</span> 第二人</h3>
+              <select id="hpHistoryB" class="mini-select"><option value="">从命簿导入…</option></select>
+            </div>
+            <div class="field-row"><label class="field-name">名号</label><input id="hpNameB" class="text-input" value="乙方" maxlength="12"></div>
+            <div class="field-row"><label class="field-name">生辰</label><input id="hpBirthB" type="datetime-local" class="text-input" min="1901-01-01T00:00" max="2030-12-31T23:59" required></div>
+            <div class="field-row">
+              <label class="field-name">造化</label>
+              <div class="seg-group">
+                <label class="seg-opt"><input type="radio" name="hpGenderB" value="M"><span>乾造 · 男</span></label>
+                <label class="seg-opt"><input type="radio" name="hpGenderB" value="F" checked><span>坤造 · 女</span></label>
+              </div>
+            </div>
+            <div class="field-row"><label class="field-name" for="hpCityB">常用城市</label><select id="hpCityB" class="text-input"><option value="">选常用城市或手填经度</option></select></div>
+            <div class="field-row"><label class="field-name" for="hpLonB">经度</label><input inputmode="decimal" id="hpLonB" class="text-input" value="121.47"></div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" id="hepanSubmitBtn" class="btn-ritual">
+            <span class="btn-glyph">☯</span>
+            <span>启阵合盘</span>
+          </button>
+        </div>
+        <div id="hepanErr" role="alert" class="err-banner" style="display:none"></div>
+      </form>
+    </section>
+  </div>
+
+  <!-- ================= 推演结果展示区（起盘后显现） ================= -->
+  <div class="shell results-shell" id="resultsShell" style="display:none">
+    <!-- 单人命盘结果 -->
+    <div id="resultWorkspace" class="result-workspace" style="display:none">
+      <section class="glass-card hero-card" id="heroCard">
+        <div class="corner-ornament tl"></div>
+        <div class="corner-ornament tr"></div>
+        <div class="hero-main">
+          <div class="hero-seal-col">
+            <div class="day-pillar-seal" id="heroSeal">乙酉</div>
+            <div class="day-pillar-grade" id="heroGrade">日柱</div>
+          </div>
+          <div class="hero-info-col">
+            <div class="hero-eyebrow" id="heroMeta"></div>
+            <h2 class="hero-title gold-text" id="heroTitle">乙木 · 柔韧藤萝</h2>
+            <p class="hero-summary" id="heroSummary"></p>
+            <p class="hero-desc" id="heroArchetypeDesc"></p>
+            <div class="hero-badges" id="heroBadges"></div>
+          </div>
+        </div>
+
+        <div class="hero-strip">
+          <div class="strength-meter-box">
+            <div class="meter-head">
+              <span class="meter-label">命局气机旺衰</span>
+              <strong class="gold-accent" id="strengthLevelText">弱</strong>
+            </div>
+            <div class="strength-track" id="strengthTrack">
+              <span data-lv="极弱">极弱</span>
+              <span data-lv="弱">弱</span>
+              <span data-lv="稍弱">稍弱</span>
+              <span data-lv="稍强">稍强</span>
+              <span data-lv="强">强</span>
+              <span data-lv="极强">极强</span>
+            </div>
+            <div class="cond-pills" id="condPills"></div>
+          </div>
+
+          <div class="yongshen-box">
+            <div class="meter-head">
+              <span class="meter-label">喜用神枢</span>
+              <span class="micro-hint">点选灵珠查开运法门</span>
+            </div>
+            <div class="ys-row">
+              <span class="ys-tag-label good">宜</span>
+              <div id="ysUsePills" class="wx-pills"></div>
+            </div>
+            <div class="ys-row">
+              <span class="ys-tag-label bad">忌</span>
+              <div id="ysAvoidPills" class="wx-pills"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="time-calib-bar" id="timeCalibBar"></div>
+
+        <div class="hero-toolbar">
+          <button type="button" class="btn-gold-ghost" id="btnPoster">✦ 生成黑金星图海报 (PNG)</button>
+          <button type="button" class="btn-ghost" id="btnReinput">重录生辰</button>
+          <button type="button" class="btn-ghost" id="btnDownloadMd">下载报告 (.md)</button>
+          <button type="button" class="btn-ghost" id="btnPrint">打印 / 存 PDF</button>
+          <button type="button" class="btn-ghost" id="btnToHepan">携此盘双人合盘 →</button>
+        </div>
+      </section>
+
+      <section class="glass-card chart-workbench" id="chartWorkbench">
+        <div class="section-head">
+          <div>
+            <h3 class="gold-text">四柱天机牌阵 · 刑冲合害星链</h3>
+            <p class="section-sub">悬停触发灵牌扫光 · <strong>点击任意灵牌 3D 翻转观藏干密语</strong> · 点击关系徽章点亮脉冲星链</p>
+          </div>
+          <div class="rel-filter-pills" id="relSummaryPills"></div>
+        </div>
+
+        <div class="liuzhu-banner" id="liuzhuBanner" style="display:none"></div>
+
+        <div class="pillars-stage">
+          <svg id="stemArcsSvg" class="arcs-svg arcs-top" viewBox="0 0 800 62" preserveAspectRatio="none"></svg>
+          <div id="pillarsGrid" class="pillars-grid"></div>
+          <svg id="branchArcsSvg" class="arcs-svg arcs-bottom" viewBox="0 0 800 88" preserveAspectRatio="none"></svg>
+        </div>
+
+        <div class="inspector-bar" id="inspectorBar">
+          <span class="inspector-badge">天机释义</span>
+          <div class="inspector-text" id="inspectorText">点选上方任意灵牌（支持 3D 翻转）或刑冲合害徽章，即刻拆解命理玄机。</div>
+        </div>
+
+        <div class="pillar-extras" id="pillarExtras"></div>
+      </section>
+
+      <section class="glass-card detail-tabs-card">
+        <div class="tab-bar" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="wuxing">✦ 五行生克阵</button>
+          <button type="button" class="tab-btn" data-tab="dayun">✦ 百年大运星轨</button>
+          <button type="button" class="tab-btn" data-tab="insights">✦ 灵签断语·神煞</button>
+          <button type="button" class="tab-btn" data-tab="report">✦ 完整命书</button>
+        </div>
+
+        <div class="tab-pane active" id="tab-wuxing">
+          <div class="wuxing-layout">
+            <div class="array-panel">
+              <div class="radar-switch">
+                <button type="button" class="mini-tab active" data-radar="array">五行生克阵</button>
+                <button type="button" class="mini-tab" data-radar="dims">五维命格星图</button>
+              </div>
+              <svg id="radarSvg" class="radar-svg" viewBox="0 0 360 340"></svg>
+              <div class="array-hint" id="arrayInspector">点击任意五行灵珠，查看其生克流向与命局影响</div>
+              <div class="wx-bars" id="wxBars"></div>
+            </div>
+            <div class="wx-notes-panel">
+              <h4 class="gold-accent">气机盈亏洞察</h4>
+              <ul id="wxNotesList" class="clean-list"></ul>
+              <h4 class="gold-accent" style="margin-top:22px">喜用五行开运法门</h4>
+              <div id="wxGuideCards" class="guide-grid"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="tab-dayun">
+          <div class="trend-box" id="trendBox"></div>
+          <div class="dayun-chart-wrap">
+            <div class="dayun-chart-head">
+              <h4>百年大运起伏星轨（拖动滑块或点击节点，展开该十年流年）</h4>
+              <div class="legend-row">
+                <span class="lg good">顺 / 偏顺</span>
+                <span class="lg mid">平</span>
+                <span class="lg bad">偏滞 / 滞</span>
+              </div>
+            </div>
+            <svg id="dayunCurveSvg" class="dayun-curve-svg" viewBox="0 0 860 220"></svg>
+            <div class="timeline-scrubber">
+              <span class="scrub-label">时空推演滑块</span>
+              <input type="range" id="dayunScrubber" min="0" max="8" value="0" class="scrub-range">
+              <span class="scrub-current" id="scrubCurrentLabel">—</span>
+            </div>
+            <div id="dayunCardsRow" class="dayun-cards-row"></div>
+          </div>
+
+          <div class="liunian-drilldown" id="liunianDrilldown">
+            <div class="drill-head">
+              <h4 id="drillTitle" class="gold-accent">该步大运十年流年</h4>
+              <span class="micro-hint">点击具体年份，上方四柱灵牌实时感应冲合引动</span>
+            </div>
+            <div id="liunianGrid" class="liunian-grid"></div>
+            <div id="liunianSpotlight" class="liunian-spotlight"></div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="tab-insights">
+          <div class="insights-controls">
+            <div class="filter-group" id="polarityFilter">
+              <button type="button" class="filter-chip active" data-pol="all">全部灵签</button>
+              <button type="button" class="filter-chip" data-pol="1">✦ 吉兆助力</button>
+              <button type="button" class="filter-chip" data-pol="-1">△ 警示留意</button>
+              <button type="button" class="filter-chip" data-pol="0">◇ 命理特质</button>
+            </div>
+          </div>
+          <div id="insightsGrid" class="insights-grid"></div>
+
+          <div class="shensha-section">
+            <h4 class="gold-accent">命带星宿神煞（点亮徽章观白话释义）</h4>
+            <div id="shenshaStrip" class="shensha-strip"></div>
+            <div id="shenshaDetail" class="shensha-detail" style="display:none"></div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="tab-report">
+          <div class="report-rendered" id="reportRendered"></div>
+        </div>
+      </section>
+    </div>
+
+    <div id="v4SaveBar" class="v4-save" hidden><button type="button" class="btn-gold-ghost" id="saveCurrent">存入此浏览器的命簿</button>
+    <span id="saveFeedback" role="status"></span></div>
+    <!-- 双人合盘结果 -->
+    <section id="hepanResult" class="glass-card hepan-result" style="display:none"></section>
+
+    <footer class="site-footer">
+      <p>太虚观象 · 东方命理交互星盘 · 排盘由本站服务器计算 · 命簿仅在你主动保存后写入当前浏览器</p>
+      <p class="disclaimer">传统文化结构分析参考，不构成医疗、法律或投资决策依据</p>
+    </footer>
+  </div>
+
+  <canvas id="posterCanvas" width="900" height="1400" style="display:none"></canvas>
+  <script src="/static/app.js?v=4"></script>
+</body>
+</html>

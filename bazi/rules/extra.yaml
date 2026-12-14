@@ -1,0 +1,225 @@
+# 传统民俗与格局补充规则（基于公有领域典籍原创整理，标注为参考级）
+
+- id: EX-001
+  name: 官杀混杂
+  title: 压力大，易受制
+  category: 性情
+  level: C
+  polarity: -1
+  source: "《三命通会》传统命理通义（参考级）"
+  when:
+    all:
+      - {fact: "shishen_exact.正官", op: ">=", value: 1}
+      - {fact: "shishen_exact.七杀", op: ">=", value: 1}
+  then:
+    title: 压力大，易受制
+    claim: 正官七杀同时透出
+    plain: 你八字里「正官」和「七杀」这两种管束你的字同时出现，等于上面压了两层人。好处是抗压能力强、能扛事；坏处是容易觉得处处受制、心里憋闷，遇事也容易犹豫。给自己找一个能说话的人，比硬扛有用。
+  priority: 30
+
+- id: EX-002
+  name: 八专日
+  title: 感情浓烈，容易投入过深
+  category: 婚姻
+  level: C
+  polarity: -1
+  source: "《三命通会》传统命理通义（参考级）"
+  when:
+    all:
+      - {fact: "facts.day_gz", op: "in", value: ["甲寅","乙卯","己未","丁未","庚申","辛酉","戊戌","癸丑"]}
+  then:
+    title: 感情浓烈，容易投入过深
+    claim: 日柱属八专日
+    plain: 你的日柱属于老话说的「八专日」。这类人重感情、投入快，也容易陷进去出不来，占有欲偏强。好处是热烈专一，坏处是容易被感情牵着走。谈感情时给自己留一点退路和清醒，就没问题。
+  priority: 28
+
+- id: EX-003
+  name: 纳音年柱受克
+  title: 早年多波折
+  category: 六亲
+  level: C
+  polarity: -1
+  source: "《三命通会》传统命理通义（参考级）"
+  when:
+    all:
+      - {fact: "facts.nayin_year_ke_by_day", op: "==", value: true}
+  then:
+    title: 早年多波折
+    claim: 年柱纳音被日柱纳音克
+    plain: 按纳音的说法，你出生年那一柱被自己日柱的五行克住了，主早年家里不太平、或小时候身体弱。这只是一种老式看法，当个参考就行，别往心里去。
+  priority: 20
+
+- id: EX-004
+  name: 食伤生财
+  title: 靠本事换钱
+  category: 事业
+  level: C
+  polarity: 1
+  source: "《三命通会》传统命理通义（参考级）"
+  when:
+    all:
+      - {fact: "shishen.食伤", op: ">=", value: 2}
+      - {fact: "shishen.财", op: ">=", value: 2}
+  then:
+    title: 靠本事换钱
+    claim: 食伤与财并见
+    plain: 你有「食伤生财」的结构：靠自己的手艺、点子、表达去换钱，比纯靠死工资更合适。适合做有产出的活——技术、设计、内容、销售、自己接单都行，越能把能力变成产品越赚。
+  priority: 26
+
+- id: EX-005
+  name: 印重食伤轻
+  title: 想得多，动手少
+  category: 性情
+  level: C
+  polarity: 0
+  source: "《三命通会》传统命理通义（参考级）"
+  when:
+    all:
+      - {fact: "shishen.印", op: ">=", value: 3}
+      - {fact: "shishen.食伤", op: "<=", value: 1}
+  then:
+    title: 想得多，动手少
+    claim: 印重而食伤轻
+    plain: 你吸收的东西多、输出的少。看书、听课、琢磨都很来劲，但真正落地的时候容易拖。给自己定个「先做个粗糙版本再说」的规矩，比想清楚再动手有效。
+  priority: 24
+
+- id: EX-006
+  name: 财多身弱
+  title: 机会多，但容易接不住
+  category: 事业
+  level: C
+  polarity: -1
+  source: "《三命通会》传统命理通义（参考级）"
+  when:
+    all:
+      - {fact: "day_master.strength", op: "==", value: "弱"}
+      - {fact: "shishen.财", op: ">=", value: 3}
+  then:
+    title: 机会多，但容易接不住
+    claim: 财旺而身弱
+    plain: 你面前的机会、资源、赚钱路子不少，但自己扛的力气有限，容易接了做不完、或者钱进来了留不住。办法不是少接，而是找合伙、分包、借平台，把事分出去。
+  priority: 32
+
+- id: EX-007
+  name: 天乙贵人
+  title: 关键时候有人拉一把
+  category: 六亲
+  level: C
+  polarity: 1
+  source: "《三命通会》传统命理通义（参考级）"
+  when:
+    all: [{fact: "shensha.天乙贵人", op: ">", value: 0}]
+  then:
+    title: 关键时候有人拉一把
+    claim: 命带天乙贵人
+    plain: 你八字里带「天乙贵人」，老话说是贵人星。意思是你遇到坎的时候，容易碰到愿意帮你的人——长辈、老师、上司或者朋友。前提是你得开口求助，别自己硬扛。
+  priority: 22
+
+- id: EX-008
+  name: 文昌
+  title: 读书考试有优势
+  category: 事业
+  level: C
+  polarity: 1
+  source: "《三命通会》传统命理通义（参考级）"
+  when:
+    all: [{fact: "shensha.文昌", op: ">", value: 0}]
+  then:
+    title: 读书考试有优势
+    claim: 命带文昌
+    plain: 你带「文昌」，主文书、学习、写作。考试、考证、写东西这类事比一般人顺手。走技术、文案、教育、研究这些路，算是扬长。
+  priority: 22
+
+- id: EX-009
+  name: 将星
+  title: 适合带团队、管事情
+  category: 事业
+  level: C
+  polarity: 1
+  source: "《三命通会》传统命理通义（参考级）"
+  when:
+    all: [{fact: "shensha.将星", op: ">", value: 0}]
+  then:
+    title: 适合带团队、管事情
+    claim: 命带将星
+    plain: 你带「将星」，有统御力、能拍板。适合带团队、管项目、做负责人；反过来，长期被人管着会觉得憋，容易跟上级别扭。
+  priority: 22
+
+- id: EX-010
+  name: 金舆
+  title: 得配偶或家庭的助力
+  category: 婚姻
+  level: C
+  polarity: 1
+  source: "《三命通会》传统命理通义（参考级）"
+  when:
+    all: [{fact: "shensha.金舆", op: ">", value: 0}]
+  then:
+    title: 得配偶或家庭的助力
+    claim: 命带金舆
+    plain: 你带「金舆」，跟配偶、家庭的助力有关。找对象时对方的条件、家里的支持，往往能实实在在帮到你。
+  priority: 21
+
+- id: EX-011
+  name: 羊刃
+  title: 竞争心强，注意磕碰
+  category: 性情
+  level: C
+  polarity: -1
+  source: "《三命通会》传统命理通义（参考级）"
+  when:
+    all: [{fact: "shensha.羊刃", op: ">", value: 0}]
+  then:
+    title: 竞争心强，注意磕碰
+    claim: 命带羊刃
+    plain: 你带「羊刃」，一股刚猛之气。好处是有冲劲、敢拼；坏处是容易与人硬碰、也容易磕碰受伤。运动和开车收着点，吵架时先停三秒。
+  priority: 24
+
+- id: EX-012
+  name: 桃花重
+  title: 感情机会多，也容易乱
+  category: 婚姻
+  level: C
+  polarity: -1
+  source: "《三命通会》传统命理通义（参考级）"
+  when:
+    all: [{fact: "shensha.桃花", op: ">=", value: 2}]
+  then:
+    title: 感情机会多，也容易乱
+    claim: 桃花多见
+    plain: 你八字里桃花不止一个，异性缘确实好，但机会多也容易选错、或者同时牵扯几段关系。热闹归热闹，定下来之前慢一点。
+  priority: 20
+
+- id: EX-013
+  name: 孤辰寡宿
+  title: 偏好独处，不喜热闹
+  category: 性情
+  level: C
+  polarity: 0
+  source: "《三命通会》传统命理通义（参考级）"
+  when:
+    any:
+      - {fact: "shensha.孤辰", op: ">", value: 0}
+      - {fact: "shensha.寡宿", op: ">", value: 0}
+  then:
+    title: 偏好独处，不喜热闹
+    claim: 命带孤辰或寡宿
+    plain: 你带「孤辰」或「寡宿」，性子偏独，一个人待着反而自在。不是不会社交，是不爱无效社交。找一份能安静做事的工作，比天天应酬更舒服。
+  priority: 18
+
+- id: EX-014
+  name: 驿马逢冲
+  title: 走动多，闲不下来
+  category: 事业
+  level: C
+  polarity: 0
+  source: "《三命通会》传统命理通义（参考级）"
+  when:
+    all:
+      - {fact: "shensha.驿马", op: ">", value: 0}
+      - {fact: "relation.冲", op: ">", value: 0}
+  then:
+    title: 走动多，闲不下来
+    claim: 驿马逢冲
+    plain: 你带「驿马」又逢冲，主奔波。出差、搬迁、换城市这类事比一般人多，坐办公室反而难受。适合需要跑动的活，但要注意别把自己耗空。
+  priority: 19

@@ -1,0 +1,11 @@
+*
+!requirements.txt
+!run.py
+!bazi/
+!bazi/**
+**/__pycache__/
+**/*.pyc
+**/.env*
+**/*.log
+**/*.bak
+**/*.zip

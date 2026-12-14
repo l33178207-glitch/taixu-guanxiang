@@ -1,0 +1,13 @@
+services:
+  bazi:
+    build: .
+    container_name: bazi-app
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      - BAZI_HOST=0.0.0.0
+      - BAZI_PORT=8000
+      - BAZI_RATE_LIMIT=120
+      - BAZI_PUBLIC_ORIGIN=${BAZI_PUBLIC_ORIGIN:-}
+      - BAZI_TRUSTED_PROXY=${BAZI_TRUSTED_PROXY:-}
+    restart: unless-stopped

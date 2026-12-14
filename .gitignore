@@ -1,0 +1,26 @@
+# Local-only files and artifacts
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*.log
+*.bak*
+*.zip
+*.7z
+*.db
+*.sqlite*
+*.pem
+*.crt
+*.pfx
+*.key
+*.env
+.env*
+*9222*.bat
+/private/
+/reports/
+/outputs/
+/backups/
+/_backup/
+*.tmp
+.DS_Store

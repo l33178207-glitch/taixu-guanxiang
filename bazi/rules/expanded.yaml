@@ -1,0 +1,341 @@
+# 扩充白话规则库（事业、财富、感情、性格与调候）
+
+- id: EXP-001
+  name: 木火通明
+  title: 才思敏捷，有表达天赋
+  category: 性情
+  level: C
+  polarity: 1
+  source: "五行意象与调候扩展"
+  when:
+    all:
+      - {fact: "day_master.wx", op: "in", value: ["木", "火"]}
+      - {fact: "facts.wuxing_pct.木", op: ">=", value: 25}
+      - {fact: "facts.wuxing_pct.火", op: ">=", value: 25}
+  then:
+    title: 才思敏捷，有表达天赋
+    claim: 木火相生，秀气流行
+    plain: 你盘里木火两旺且相生，属于「木火通明」的格局底色。思维活跃、反应快、有感染力，适合创意、演讲、教育、品牌或内容表达类工作。
+  priority: 26
+
+- id: EXP-002
+  name: 金白水清
+  title: 头脑冷静，逻辑清晰
+  category: 性情
+  level: C
+  polarity: 1
+  source: "五行意象与调候扩展"
+  when:
+    all:
+      - {fact: "day_master.wx", op: "in", value: ["金", "水"]}
+      - {fact: "facts.wuxing_pct.金", op: ">=", value: 25}
+      - {fact: "facts.wuxing_pct.水", op: ">=", value: 25}
+  then:
+    title: 头脑冷静，逻辑清晰
+    claim: 金水相涵，清透有理
+    plain: 你盘里金水相生，属于「金白水清」的气质。遇事冷静、擅长分析与判断，审美偏克制高级，适合金融、法律、技术架构、咨询或研究类领域。
+  priority: 26
+
+- id: EXP-003
+  name: 水木清华
+  title: 温和通透，有书卷气
+  category: 性情
+  level: C
+  polarity: 1
+  source: "五行意象与调候扩展"
+  when:
+    all:
+      - {fact: "day_master.wx", op: "in", value: ["水", "木"]}
+      - {fact: "facts.wuxing_pct.水", op: ">=", value: 24}
+      - {fact: "facts.wuxing_pct.木", op: ">=", value: 24}
+  then:
+    title: 温和通透，有书卷气
+    claim: 水木相生，温润条达
+    plain: 水生木旺，你的底色偏温和、有悟性、好奇心强，不喜欢死板压抑的环境。持续学习与深耕一门专业，会越往后越吃香。
+  priority: 25
+
+- id: EXP-004
+  name: 土厚埋金
+  title: 才华内敛，宜主动破局
+  category: 性情
+  level: C
+  polarity: -1
+  source: "五行意象与调候扩展"
+  when:
+    all:
+      - {fact: "day_master.wx", op: "==", value: "金"}
+      - {fact: "facts.wuxing_pct.土", op: ">=", value: 38}
+      - {fact: "facts.wuxing_pct.木", op: "<=", value: 12}
+  then:
+    title: 才华内敛，宜主动破局
+    claim: 土重埋金，须木疏土
+    plain: 你属金而盘中土气很重，好比玉石被厚土盖住——能力不差，但容易想得太多、太求稳，导致亮点不易被看见。多主动展示作品、给自己加一点外部推动力，运势会顺很多。
+  priority: 25
+
+- id: EXP-005
+  name: 火炎土燥
+  title: 行动力强，需防急躁透支
+  category: 性情
+  level: C
+  polarity: -1
+  source: "五行意象与调候扩展"
+  when:
+    all:
+      - {fact: "facts.wuxing_pct.火", op: ">=", value: 32}
+      - {fact: "facts.wuxing_pct.土", op: ">=", value: 25}
+      - {fact: "facts.wuxing_pct.水", op: "<=", value: 10}
+  then:
+    title: 行动力强，需防急躁透支
+    claim: 火土偏燥，水气不足
+    plain: 盘中火土偏燥、缺水润泽，做事干脆有冲劲，但容易急躁上火、睡不好或一时冲动做决定。平时刻意留出放空与补水调息的节奏，状态会稳得多。
+  priority: 24
+
+- id: EXP-006
+  name: 四库多见
+  title: 善蓄资源，有收藏与理财意识
+  category: 事业
+  level: C
+  polarity: 1
+  source: "地支四墓库扩展"
+  when:
+    all:
+      - {fact: "facts.four_mu_count", op: ">=", value: 2}
+  then:
+    title: 善蓄资源，有收藏与理财意识
+    claim: 地支多见辰戌丑未（墓库）
+    plain: 你地支里「辰戌丑未」四库占了两个以上。库主收藏与沉淀，这类人骨子里有存钱、攒资源、建体系的意识，适合长期复利型的资产或事业布局。
+  priority: 22
+
+- id: EXP-007
+  name: 四驿马多见
+  title: 视野开阔，适合跨界与流动
+  category: 事业
+  level: C
+  polarity: 0
+  source: "地支四生扩展"
+  when:
+    all:
+      - {fact: "facts.four_ma_count", op: ">=", value: 3}
+  then:
+    title: 视野开阔，适合跨界与流动
+    claim: 寅申巳亥多见，动象明显
+    plain: 地支多见「寅申巳亥」四长生，主变动、开创与跨界。你不适合一成不变的流水线岗位，外贸、差旅、市场拓展、新业务开拓或异地发展更容易激发你的潜力。
+  priority: 21
+
+- id: EXP-008
+  name: 身强财旺
+  title: 扛得住大财，适合务实变现
+  category: 事业
+  level: B
+  polarity: 1
+  source: "财官旺衰组合扩展"
+  when:
+    all:
+      - {fact: "day_master.strength", op: "==", value: "强"}
+      - {fact: "shishen.财", op: ">=", value: 3}
+  then:
+    title: 扛得住大财，适合务实变现
+    claim: 身强且财星有力，能任大财
+    plain: 自身能量足，盘中财气也旺，属于「担得起财」的配置。对商业机会敏感、执行力强，适合做业务、创业、经营项目或掌握实打实的变现技能。
+  priority: 34
+
+- id: EXP-009
+  name: 身强食伤泄秀
+  title: 精力充沛，靠创意与输出成名
+  category: 事业
+  level: B
+  polarity: 1
+  source: "食伤泄秀组合扩展"
+  when:
+    all:
+      - {fact: "day_master.strength", op: "==", value: "强"}
+      - {fact: "shishen.食伤", op: ">=", value: 2}
+  then:
+    title: 精力充沛，靠创意与输出成名
+    claim: 身旺见食伤泄秀，才华外显
+    plain: 你能量偏旺，恰好有食神伤官作为出口，把多余的精力转化成了点子、审美、作品或口才。越是让你自由发挥、做出个人代表作的赛道，越容易脱颖而出。
+  priority: 31
+
+- id: EXP-010
+  name: 正官清纯
+  title: 守信重诺，容易赢得信任与职级
+  category: 事业
+  level: B
+  polarity: 1
+  source: "官星清纯组合扩展"
+  when:
+    all:
+      - {fact: "shishen_exact.正官", op: ">=", value: 1}
+      - {fact: "shishen_exact.七杀", op: "==", value: 0}
+      - {fact: "shishen_exact.伤官", op: "==", value: 0}
+  then:
+    title: 守信重诺，容易赢得信任与职级
+    claim: 正官清纯无混杂、无伤官破格
+    plain: 盘中正官干净，没有七杀混杂或伤官冲撞。你做事有边界感、靠谱守信，在规范的组织、大平台或专业体系里很容易获得上级信任与稳步晋升。
+  priority: 30
+
+- id: EXP-011
+  name: 禄神护身
+  title: 自带福气底盘，衣食无忧
+  category: 事业
+  level: C
+  polarity: 1
+  source: "神煞禄神扩展"
+  when:
+    all:
+      - {fact: "shensha.禄神", op: ">=", value: 1}
+  then:
+    title: 自带福气底盘，衣食无忧
+    claim: 命带禄神，主丰足与体面
+    plain: 八字带「禄神」，禄代表稳定的衣禄、体面的收入和自我修复能力。就算遇到波动，往往也能守住基本盘，不至于跌入谷底。
+  priority: 22
+
+- id: EXP-012
+  name: 夫妻宫逢冲
+  title: 亲密关系需留呼吸感
+  category: 婚姻
+  level: B
+  polarity: -1
+  source: "夫妻宫关系扩展"
+  when:
+    all:
+      - {fact: "facts.relpillar.冲.day", op: ">=", value: 1}
+  then:
+    title: 亲密关系需留呼吸感
+    claim: 日支（夫妻宫）受冲，感情易生波动
+    plain: 你的夫妻宫（日支）在原局就逢冲，代表你对亲密关系敏感，或者容易因生活节奏、观念差异产生摩擦。相处时给彼此保留独立空间、少翻旧账，比天天黏在一起更长久。
+  priority: 36
+
+- id: EXP-013
+  name: 日支坐印
+  title: 伴侣包容，家是充电站
+  category: 婚姻
+  level: C
+  polarity: 1
+  source: "日支十神扩展"
+  when:
+    any:
+      - {fact: "facts.day_zhi_shishen", op: "in", value: [["正印"], ["偏印"]]}
+    all:
+      - {fact: "day_master.strength", op: "==", value: "弱"}
+  then:
+    title: 伴侣包容，家是充电站
+    claim: 身弱日坐印星，得配偶照顾与情绪托底
+    plain: 你自身偏弱而夫妻宫坐印，伴侣往往性格偏温和、有耐心或比你成熟，能在情绪和生活上给你托底，成家之后心反而更定。
+  priority: 24
+
+- id: EXP-014
+  name: 红鸾天喜
+  title: 人缘亲和，自带喜气
+  category: 婚姻
+  level: C
+  polarity: 1
+  source: "神煞婚恋扩展"
+  when:
+    any:
+      - {fact: "shensha.红鸾", op: ">=", value: 1}
+      - {fact: "shensha.天喜", op: ">=", value: 1}
+  then:
+    title: 人缘亲和，自带喜气
+    claim: 命带红鸾或天喜
+    plain: 盘中带「红鸾」或「天喜」，给人的第一印象通常比较柔和、好相处，感情机会和贵人缘分不错，遇到合拍的流年容易迎来喜事。
+  priority: 20
+
+- id: EXP-015
+  name: 华盖临命
+  title: 审美独特，有独立精神世界
+  category: 性情
+  level: C
+  polarity: 0
+  source: "神煞性情扩展"
+  when:
+    all:
+      - {fact: "shensha.华盖", op: ">=", value: 1}
+  then:
+    title: 审美独特，有独立精神世界
+    claim: 命带华盖，喜艺文与深度思考
+    plain: 你带「华盖」，内心有自己的精神自留地，对艺术、哲学、心理学、设计或传统文化天然敏感。不必强迫自己合群，把这份专注力用到深度创作上就是优势。
+  priority: 19
+
+- id: EXP-016
+  name: 太极贵人
+  title: 悟性高，擅长钻研底层规律
+  category: 性情
+  level: C
+  polarity: 1
+  source: "神煞性情扩展"
+  when:
+    all:
+      - {fact: "shensha.太极贵人", op: ">=", value: 1}
+  then:
+    title: 悟性高，擅长钻研底层规律
+    claim: 命带太极贵人，好学善思
+    plain: 你带「太极贵人」，喜欢追问事情背后的原理，不满足于听表面结论。只要定下心深耕一个专业方向，往往能做出很有深度的成果。
+  priority: 21
+
+- id: EXP-017
+  name: 偏财透干
+  title: 格局大方，善抓机会型收益
+  category: 事业
+  level: C
+  polarity: 1
+  source: "十神透干扩展"
+  when:
+    any:
+      - {fact: "facts.year_gan_shishen", op: "==", value: "偏财"}
+      - {fact: "facts.month_gan_shishen", op: "==", value: "偏财"}
+      - {fact: "facts.hour_shishen", op: "==", value: "偏财"}
+  then:
+    title: 格局大方，善抓机会型收益
+    claim: 偏财透于天干，慷慨灵活
+    plain: 偏财透出天干的人通常眼光活、出手大方、人脉广，除了固定收入外，容易看到副业、合作、投资或资源撮合的机会；注意做好风控，别把所有资金押在单一渠道。
+  priority: 23
+
+- id: EXP-018
+  name: 晚年食神印星
+  title: 后半程从容，晚景偏稳
+  category: 六亲
+  level: C
+  polarity: 1
+  source: "时柱晚景扩展"
+  when:
+    any:
+      - {fact: "facts.hour_shishen", op: "in", value: ["食神", "正印", "正财"]}
+  then:
+    title: 后半程从容，晚景偏稳
+    claim: 时柱见吉神（食神/正印/正财）
+    plain: 时柱代表 48 岁之后的后半程与子女缘。你时干落吉神，意味着越往后走心态越从容，生活保障和晚年陪伴感相对扎实。
+  priority: 20
+
+- id: EXP-019
+  name: 三合贵局
+  title: 凝聚力强，善于整合团队资源
+  category: 事业
+  level: B
+  polarity: 1
+  source: "地支三合扩展"
+  when:
+    any:
+      - {fact: "relation.三合", op: ">=", value: 1}
+      - {fact: "relation.三会", op: ">=", value: 1}
+  then:
+    title: 凝聚力强，善于整合团队资源
+    claim: 地支成三合或三会局，气势专一
+    plain: 你的地支组成了「三合局」或「三会局」，说明盘中有一股非常集中的向心力。做事容易聚人、聚资源，只要顺着这股旺气的方向发力，放大效应很明显。
+  priority: 32
+
+- id: EXP-020
+  name: 天干五合
+  title: 处事圆融，有亲和与协调力
+  category: 性情
+  level: C
+  polarity: 1
+  source: "天干关系扩展"
+  when:
+    all:
+      - {fact: "facts.has_stem_he", op: "==", value: true}
+  then:
+    title: 处事圆融，有亲和与协调力
+    claim: 天干见五合，外在形象温和重情
+    plain: 天干代表外在展现，盘中天干相合说明你与人打交道懂得顾全大局、有亲和力，擅长沟通协调；但有时容易太顾及他人感受而犹豫，关键事记得坚持底线。
+  priority: 21
