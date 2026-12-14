@@ -2,6 +2,7 @@
 
 English | [简体中文](README.md)
 
+[![Tests](https://github.com/l33178207-glitch/taixu-guanxiang/actions/workflows/test.yml/badge.svg)](https://github.com/l33178207-glitch/taixu-guanxiang/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
 
